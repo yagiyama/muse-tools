@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "vimperator-revival",
+  "version": "0.7.0",
+  "description": "Vimperatorの操作再現（段階5: 基本キー・ヒント・コマンドライン・設定編集・IME制御・YouTubeタイムスタンプメモ）",
+  "permissions": [
+    "tabs",
+    "sessions",
+    "bookmarks",
+    "clipboardRead",
+    "clipboardWrite",
+    "nativeMessaging",
+    "storage",
+    "unlimitedStorage"
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "src/config.js",
+        "src/actions.js",
+        "src/config-store.js",
+        "src/caret.js",
+        "src/keys.js",
+        "src/modes.js",
+        "src/focus-input.js",
+        "src/normal.js",
+        "src/hints.js",
+        "src/commandline.js",
+        "src/youtube-notes.js",
+        "src/content.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    }
+  ],
+  "options_ui": {
+    "page": "options/options.html",
+    "open_in_tab": true
+  }
+}
