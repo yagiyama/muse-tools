@@ -41,6 +41,7 @@
     ['commandline', 'コマンドラインを開く'],
     ['blur', 'フォーカスを外す'],
     ['focus-input', '入力欄にフォーカス（gi）'],
+    ['focus-frame', '最大のiframeにフォーカス（スペース等へ入る）'],
     ['yt-record', 'YouTube: タイムスタンプ＋メモを記録'],
     ['yt-record-in', 'YouTube: INを記録'],
     ['yt-record-out', 'YouTube: OUTを記録'],
