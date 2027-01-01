@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "vimperator-revival",
-  "version": "0.7.2",
+  "version": "0.7.3",
   "description": "Vimperatorの操作再現（段階5: 基本キー・ヒント・コマンドライン・設定編集・IME制御・YouTubeタイムスタンプメモ）",
   "permissions": [
     "tabs",
