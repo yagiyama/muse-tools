@@ -105,13 +105,11 @@ _STANDALONE_LINK = re.compile(
 
 
 def _link_preview_html(url):
-    """X Articles link-preview block (Lexical decorator), as measured in
-    the editor DOM on 2027-01-01. Paste acceptance is unverified."""
-    u = html.escape(url, quote=True)
-    return ('<div data-lexical-decorator="true" contenteditable="false"><div>'
-            '<a class="%s" href="%s" rel="noopener noreferrer" '
-            'target="_blank" data-input-modality="pointer">%s</a>'
-            '</div></div>' % (_PREVIEW_CLASS, u, html.escape(url)))
+    """Placeholder for a link-preview card. Measured 2027-01-01: pasting
+    the editor's own decorator DOM degrades to a plain inline link, and
+    copying from the editor yields no HTML at all, so the card cannot be
+    created by paste. The user inserts it manually at the placeholder."""
+    return "<p>［リンクプレビュー: %s］</p>" % html.escape(url)
 
 
 def _standalone_link_url(text):
