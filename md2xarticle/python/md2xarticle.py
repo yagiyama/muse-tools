@@ -383,6 +383,12 @@ def dump_clipboard_html():
     kernel32.GlobalUnlock.restype = wintypes.BOOL
     kernel32.GlobalSize.argtypes = [ctypes.c_void_p]
     kernel32.GlobalSize.restype = ctypes.c_size_t
+    user32.EnumClipboardFormats.argtypes = [wintypes.UINT]
+    user32.EnumClipboardFormats.restype = wintypes.UINT
+    user32.GetClipboardFormatNameW.argtypes = [wintypes.UINT,
+                                               wintypes.LPWSTR,
+                                               ctypes.c_int]
+    user32.GetClipboardFormatNameW.restype = ctypes.c_int
     fmt = user32.RegisterClipboardFormatW("HTML Format")
     if not user32.OpenClipboard(None):
         raise OSError("OpenClipboard failed (GetLastError=%d)"
@@ -390,7 +396,20 @@ def dump_clipboard_html():
     try:
         handle = user32.GetClipboardData(fmt)
         if not handle:
-            raise OSError("clipboard has no HTML Format data")
+            names = []
+            f = 0
+            while True:
+                f = user32.EnumClipboardFormats(f)
+                if not f:
+                    break
+                buf = ctypes.create_unicode_buffer(256)
+                if user32.GetClipboardFormatNameW(f, buf, 256):
+                    names.append(buf.value)
+                else:
+                    names.append("format-%d" % f)
+            raise OSError("clipboard has no HTML Format data; "
+                          "available formats: %s"
+                          % (", ".join(names) or "(none)"))
         ptr = kernel32.GlobalLock(handle)
         if not ptr:
             raise OSError("GlobalLock failed (GetLastError=%d)"
