@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>vimperator-revival 設定</title>
+<style>
+  body { font-family: sans-serif; margin: 24px; max-width: 1240px; }
+  h1 { font-size: 18px; }
+  p.note { color: #444; font-size: 13px; line-height: 1.6; }
+  textarea {
+    width: 100%; height: 480px; box-sizing: border-box;
+    font-family: monospace; font-size: 13px; line-height: 1.5;
+    padding: 10px;
+  }
+  .buttons { margin: 12px 0; display: flex; gap: 10px; }
+  button { padding: 6px 18px; font-size: 14px; cursor: pointer; }
+  #status { font-size: 13px; min-height: 1.4em; white-space: pre-wrap; }
+  #status.ok { color: #157347; }
+  #status.error { color: #b02a37; }
+  .layout { display: flex; gap: 24px; align-items: flex-start; }
+  .editor { flex: 1 1 560px; min-width: 0; }
+  .actions { flex: 0 1 420px; min-width: 280px; }
+  .actions h2 { font-size: 15px; margin: 0 0 6px; }
+  .actions p.note { margin: 0 0 8px; }
+  .actions table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+  .actions th, .actions td {
+    border-bottom: 1px solid #ddd; padding: 4px 6px;
+    text-align: left; vertical-align: top;
+  }
+  .actions td.name, .actions td.keys { font-family: monospace; white-space: nowrap; }
+  .actions .changed { color: #b02a37; font-weight: bold; }
+  @media (max-width: 980px) {
+    .layout { flex-direction: column; }
+    .editor, .actions { flex: none; width: 100%; }
+  }
+</style>
+</head>
+<body>
+<h1>vimperator-revival 設定</h1>
+<p class="note">
+  現在の有効設定（既定値＋保存済み変更分）をJSONで表示しています。
+  編集して「保存」を押すと、既定値と異なる項目だけが保存され、
+  開いているページにも即時反映されます（ページリロード不要）。
+  トップレベルの項目を消すと既定値に戻ります。
+  normalMaps の中の項目を消せば、その割り当てだけ外れます。
+  このページでも通常モードのキーバインド（j/kスクロール、tl/thタブ移動、fヒント、:コマンドライン、giでテキストエリアへ等）が効きます。テキストエリア編集中はinsertモードになり、Ctrl+h/j/k/lでカーソル移動、Escでフォーカスを外して通常モードに戻ります。
+</p>
+<div class="layout">
+<div class="editor">
+<textarea id="config" spellcheck="false"></textarea>
+<div class="buttons">
+  <button id="save" type="button">保存</button>
+  <button id="reset" type="button">既定値に戻す</button>
+</div>
+<div id="status"></div>
+<section>
+<h2 style="font-size:15px;">YouTubeタイムスタンプメモ</h2>
+<p class="note" id="yt-stats">読み込み中…</p>
+<div class="buttons">
+  <label>TimestampNotes md取り込み
+    <input id="yt-import" type="file" accept=".md,.txt,text/markdown,text/plain">
+  </label>
+</div>
+<div class="buttons">
+  <button id="yt-export-md" type="button">mdダウンロード</button>
+  <button id="yt-copy-md" type="button">mdコピー</button>
+  <button id="yt-copy-mop" type="button">mop形式コピー（全動画）</button>
+</div>
+<div id="yt-status" style="font-size:13px;white-space:pre-wrap;"></div>
+<p class="note">取り込みは同一動画ID＋同一秒数＋同一メモの重複を除きます。
+秒数が同じでもメモが違えば両方残ります。mopが正本で、このデータは
+未採用候補です（mopは直接書き換えません）。</p>
+</section>
+</div>
+<aside class="actions">
+<h2>アクション一覧（normalMapsで使える名前）</h2>
+<p class="note">
+  キー欄は現在の有効設定での割り当てです。既定から変わっているものは
+  <span class="changed">赤字</span>で示します。Ctrl+… は固定割り当てで、
+  normalMapsでは変更できません。
+</p>
+<table>
+<thead><tr><th>アクション名</th><th>説明</th><th>キー</th></tr></thead>
+<tbody id="action-list"></tbody>
+</table>
+</aside>
+</div>
+<!-- 通常モードのキーバインドも効かせるため、コンテンツスクリプトと
+     同じモジュール一式を同じ順序で読み込む（拡張ページには
+     コンテンツスクリプトが注入されないため） -->
+<script src="../src/config.js"></script>
+<script src="../src/actions.js"></script>
+<script src="../src/config-store.js"></script>
+<script src="../src/caret.js"></script>
+<script src="../src/keys.js"></script>
+<script src="../src/modes.js"></script>
+<script src="../src/focus-input.js"></script>
+<script src="../src/normal.js"></script>
+<script src="../src/hints.js"></script>
+<script src="../src/commandline.js"></script>
+<script src="../src/youtube-notes.js"></script>
+<script src="../src/content.js"></script>
+<script src="options.js"></script>
+</body>
+</html>
