@@ -364,6 +364,8 @@
     var v = videoEl();
     if (!bar || !v || !isFinite(v.duration) || v.duration <= 0) return;
     if (!markerLayer || markerLayer.parentNode !== bar) {
+      // 旧レイヤーがDOMに残っていると前動画のマーカーが残るため除去する
+      bar.querySelectorAll('#vr-yt-markers').forEach(function (el) { el.remove(); });
       markerLayer = document.createElement('div');
       markerLayer.id = 'vr-yt-markers';
       markerLayer.style.cssText = 'position:absolute;left:0;right:0;top:0;bottom:0;' +
@@ -470,7 +472,7 @@
     if (id !== currentId) {
       currentId = id;
       panelHidden = false;
-      markerLayer = null;
+      if (markerLayer) { markerLayer.remove(); markerLayer = null; }
       closeRecord(false);
     }
     renderAll();
