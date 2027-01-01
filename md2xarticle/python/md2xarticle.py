@@ -423,10 +423,6 @@ def main(argv=None):
                     help="heading level for --section-text (0 = any)")
     ap.add_argument("--section-occurrence", type=int, default=1,
                     help="which match of --section-text (1-based)")
-    ap.add_argument("--dump-clipboard", action="store_true",
-                    help="print the CF_HTML fragment currently on the "
-                         "clipboard (for inspecting what X editor copy "
-                         "produces)")
     ap.add_argument("--line-break", choices=["paragraph", "br"],
                     default="paragraph",
                     help="single newline handling: paragraph (default, "
