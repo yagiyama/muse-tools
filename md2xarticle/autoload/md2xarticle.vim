@@ -234,22 +234,3 @@ endfunction
 let &cpo = s:save_cpo
 unlet s:save_cpo
 
-" Dump the clipboard's HTML fragment into a scratch buffer.
-" Use: copy a link preview in the X editor, then :Md2XArticleDump
-" to see exactly what HTML the editor puts on the clipboard.
-function! md2xarticle#dump() abort
-  let l:python = get(g:, 'md2xarticle_python', 'python')
-  if !executable(l:python) || !filereadable(s:script)
-    call s:error('Python か変換スクリプトが見つかりません')
-    return
-  endif
-  let l:out = system(shellescape(l:python) . ' ' . shellescape(s:script)
-        \ . ' --dump-clipboard')
-  if v:shell_error != 0
-    call s:error('ダンプに失敗しました: ' . substitute(l:out, '\n\+$', '', ''))
-    return
-  endif
-  new
-  setlocal buftype=nofile bufhidden=wipe noswapfile filetype=html
-  call setline(1, split(l:out, '\n'))
-endfunction
