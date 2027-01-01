@@ -362,6 +362,51 @@ def copy_to_clipboard_cf_html(fragment_html, plain_text):
             kernel32.GlobalFree(text_handle)
 
 
+
+def dump_clipboard_html():
+    """Read CF_HTML from the Windows clipboard; return fragment HTML."""
+    import ctypes
+    from ctypes import wintypes
+    user32 = ctypes.WinDLL("user32", use_last_error=True)
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    user32.RegisterClipboardFormatW.argtypes = [wintypes.LPCWSTR]
+    user32.RegisterClipboardFormatW.restype = wintypes.UINT
+    user32.OpenClipboard.argtypes = [wintypes.HWND]
+    user32.OpenClipboard.restype = wintypes.BOOL
+    user32.GetClipboardData.argtypes = [wintypes.UINT]
+    user32.GetClipboardData.restype = wintypes.HANDLE
+    user32.CloseClipboard.argtypes = []
+    user32.CloseClipboard.restype = wintypes.BOOL
+    kernel32.GlobalLock.argtypes = [ctypes.c_void_p]
+    kernel32.GlobalLock.restype = wintypes.LPVOID
+    kernel32.GlobalUnlock.argtypes = [ctypes.c_void_p]
+    kernel32.GlobalUnlock.restype = wintypes.BOOL
+    kernel32.GlobalSize.argtypes = [ctypes.c_void_p]
+    kernel32.GlobalSize.restype = ctypes.c_size_t
+    fmt = user32.RegisterClipboardFormatW("HTML Format")
+    if not user32.OpenClipboard(None):
+        raise OSError("OpenClipboard failed (GetLastError=%d)"
+                      % ctypes.get_last_error())
+    try:
+        handle = user32.GetClipboardData(fmt)
+        if not handle:
+            raise OSError("clipboard has no HTML Format data")
+        ptr = kernel32.GlobalLock(handle)
+        if not ptr:
+            raise OSError("GlobalLock failed (GetLastError=%d)"
+                          % ctypes.get_last_error())
+        try:
+            raw = ctypes.string_at(ptr, kernel32.GlobalSize(handle))
+        finally:
+            kernel32.GlobalUnlock(handle)
+    finally:
+        user32.CloseClipboard()
+    text = raw.split(b"\x00")[0].decode("utf-8", "replace")
+    m = re.search(r"<!--StartFragment-->(.*)<!--EndFragment-->",
+                  text, re.S)
+    return m.group(1) if m else text
+
+
 # ------------------------------------------------------------- section ----
 
 def _headings(lines):
@@ -456,6 +501,10 @@ def main(argv=None):
                     help="heading level for --section-text (0 = any)")
     ap.add_argument("--section-occurrence", type=int, default=1,
                     help="which match of --section-text (1-based)")
+    ap.add_argument("--dump-clipboard", action="store_true",
+                    help="print the CF_HTML fragment currently on the "
+                         "clipboard (for inspecting what X editor copy "
+                         "produces)")
     ap.add_argument("--no-link-preview", action="store_true",
                     help="keep standalone URL lines as plain text links "
                          "instead of X link-preview blocks")
@@ -466,6 +515,17 @@ def main(argv=None):
     ap.add_argument("--section-at-line", type=int, default=0,
                     help="convert the section containing this 1-based line")
     args = ap.parse_args(argv)
+
+    if args.dump_clipboard:
+        if sys.platform != "win32":
+            sys.stderr.write("error: clipboard dump is Windows-only\n")
+            return 2
+        try:
+            sys.stdout.write(dump_clipboard_html() + "\n")
+        except OSError as e:
+            sys.stderr.write("error: %s\n" % e)
+            return 1
+        return 0
 
     if args.input:
         with open(args.input, "r", encoding="utf-8") as f:
