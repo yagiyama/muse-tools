@@ -107,6 +107,11 @@ let g:md2xarticle_python = 'C:\Users\yoo\AppData\Local\Programs\Python\Python310
 
 " VOoMアウトライン上での節単位変換の自動判定（既定 1 = 有効）
 let g:md2xarticle_voom_auto = 0
+
+" 単独改行の扱い（既定 'paragraph'）
+" 'paragraph': 1行ごとに段落（<p>）に分け、XエディタのEnterと同じく間隔があく
+" 'br': 段落内の改行（<br>）にし、Shift+Enterと同じく間隔があかない
+let g:md2xarticle_line_break = 'paragraph'
 ```
 
 ## 実機テスト手順（VOoM節単位変換）
