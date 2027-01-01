@@ -59,7 +59,9 @@
       frames.forEach(function (f) {
         var r = f.getBoundingClientRect();
         var area = r.width * r.height;
-        if (area > bestArea && r.width > 0 && r.height > 0) { best = f; bestArea = area; }
+        // srcなしの同サイズiframe（プレースホルダ等）よりsrcありを優先
+        var score = area * (f.src ? 2 : 1);
+        if (score > bestArea && r.width > 0 && r.height > 0) { best = f; bestArea = score; }
       });
       if (best) { try { best.focus(); } catch (e) {} }
     },
