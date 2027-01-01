@@ -119,9 +119,6 @@ function! s:run(lines, extra, bang, label) abort
   let l:cmd = shellescape(l:python) . ' ' . shellescape(s:script)
         \ . ' --input ' . shellescape(l:tmp_in)
         \ . ' --line-break ' . shellescape(l:line_break)
-  if !get(g:, 'md2xarticle_link_preview', 1)
-    let l:cmd .= ' --no-link-preview'
-  endif
   for l:arg in a:extra
     let l:cmd .= ' ' . shellescape(l:arg)
   endfor
