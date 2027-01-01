@@ -52,6 +52,17 @@
     'focus-input': function () {
       if (VR.focusInput) VR.focusInput.focusFirstInput(document);
     },
+    // focus-frame: 画面内で最大のiframe（Museスペース等）にフォーカスを移す
+    'focus-frame': function () {
+      var frames = document.querySelectorAll('iframe');
+      var best = null, bestArea = 0;
+      frames.forEach(function (f) {
+        var r = f.getBoundingClientRect();
+        var area = r.width * r.height;
+        if (area > bestArea && r.width > 0 && r.height > 0) { best = f; bestArea = area; }
+      });
+      if (best) { try { best.focus(); } catch (e) {} }
+    },
     // 段階5: YouTubeメモ（動画ページ以外では下のガードで横取りしない）
     'yt-record': function () { if (VR.youtubeNotes) VR.youtubeNotes.record(); },
     'yt-record-in': function () { if (VR.youtubeNotes) VR.youtubeNotes.recordIn(); },
