@@ -110,8 +110,15 @@ function! s:run(lines, extra, bang, label) abort
   let l:tmp_in = tempname() . '.md'
   call writefile(a:lines, l:tmp_in)
 
+  let l:line_break = get(g:, 'md2xarticle_line_break', 'paragraph')
+  if l:line_break !=# 'paragraph' && l:line_break !=# 'br'
+    call s:error('g:md2xarticle_line_break は paragraph か br です: ' . l:line_break)
+    call delete(l:tmp_in)
+    return
+  endif
   let l:cmd = shellescape(l:python) . ' ' . shellescape(s:script)
         \ . ' --input ' . shellescape(l:tmp_in)
+        \ . ' --line-break ' . shellescape(l:line_break)
   for l:arg in a:extra
     let l:cmd .= ' ' . shellescape(l:arg)
   endfor
