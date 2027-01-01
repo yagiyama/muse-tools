@@ -112,6 +112,10 @@ let g:md2xarticle_voom_auto = 0
 " 'paragraph': 1行ごとに段落（<p>）に分け、XエディタのEnterと同じく間隔があく
 " 'br': 段落内の改行（<br>）にし、Shift+Enterと同じく間隔があかない
 let g:md2xarticle_line_break = 'paragraph'
+
+" URLだけの行をリンクプレビューにする（既定 1 = 有効）
+" 0 にすると通常のテキストリンクのまま
+let g:md2xarticle_link_preview = 1
 ```
 
 ## 実機テスト手順（VOoM節単位変換）
@@ -140,6 +144,7 @@ let g:md2xarticle_line_break = 'paragraph'
 | `###` 以下 | Subheading（h3）に潰す。Xの見出しは2段階までのため |
 | `**太字**` / `*斜体*` / `~~取消~~` | strong / em / s |
 | `[文字](URL)` | リンク |
+| URLだけの行（裸URL / `<URL>` / `[URL](URL)`） | リンクプレビュー（ブロック）。文中のリンクや表示文字がURLと違うリンクは通常リンクのまま |
 | `- 項目` / `1. 項目` | ul / ol（インデントで入れ子可） |
 | `> 引用` | blockquote |
 | `` `コード` `` | code |
