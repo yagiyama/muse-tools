@@ -28,6 +28,8 @@ execute 'command! -range=% -bang -nargs=?'
       \ . ' -complete=customlist,md2xarticle#complete ' . s:command
       \ . ' call md2xarticle#copy(<line1>, <line2>, <bang>0, <q-args>)'
 
+execute 'command! ' . s:command . 'Dump call md2xarticle#dump()'
+
 nnoremap <silent> <Plug>(md2xarticle-copy) :call md2xarticle#copy(1, line('$'), 0)<CR>
 xnoremap <silent> <Plug>(md2xarticle-copy) :call md2xarticle#copy(line("'<"), line("'>"), 0)<CR>
 nnoremap <silent> <Plug>(md2xarticle-section) :call md2xarticle#copy(1, line('$'), 0, 'section')<CR>
