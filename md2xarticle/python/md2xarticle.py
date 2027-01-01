@@ -97,33 +97,7 @@ def _render_list(items):
     return "".join(out)
 
 
-_PREVIEW_CLASS = ("text-brand my-6 flex w-full items-center justify-center "
-                  "rounded-sm border border-current/15 px-4 py-6 no-underline "
-                  "hover:bg-current/5 hover:underline")
-_STANDALONE_LINK = re.compile(
-    r'^(?:<(https?://[^>\s]+)>|(https?://\S+)|\[([^\]]+)\]\((https?://[^)\s]+)(?:\s+"[^"]*")?\))$')
-
-
-def _link_preview_html(url):
-    """Placeholder for a link-preview card. Measured 2027-01-01: pasting
-    the editor's own decorator DOM degrades to a plain inline link, and
-    copying from the editor yields no HTML at all, so the card cannot be
-    created by paste. The user inserts it manually at the placeholder."""
-    return "<p>［リンクプレビュー: %s］</p>" % html.escape(url)
-
-
-def _standalone_link_url(text):
-    """URL when the whole line is just a link whose visible text is the
-    URL itself (bare URL, <autolink>, or [url](url)); else None."""
-    m = _STANDALONE_LINK.match(text.strip())
-    if not m:
-        return None
-    if m.group(1) or m.group(2):
-        return m.group(1) or m.group(2)
-    return m.group(4) if m.group(3).strip() == m.group(4) else None
-
-
-def markdown_to_html(md, line_break='paragraph', link_preview=True):
+def markdown_to_html(md, line_break='paragraph'):
     """Return (title, body_html). Title is always empty: the first '#'
     heading stays at the top of the body as an <h2> (X Articles has
     only two heading levels), so the user can cut/paste it into the
@@ -195,7 +169,7 @@ def markdown_to_html(md, line_break='paragraph', link_preview=True):
             while i < n and _QUOTE.match(lines[i]):
                 buf.append(_QUOTE.match(lines[i]).group(1))
                 i += 1
-            inner_title, inner = markdown_to_html("\n".join(buf), line_break, link_preview)
+            inner_title, inner = markdown_to_html("\n".join(buf), line_break)
             out.append("<blockquote>%s</blockquote>" % inner)
             seen_content = True
             continue
@@ -234,20 +208,14 @@ def markdown_to_html(md, line_break='paragraph', link_preview=True):
                 break
             buf.append(nxt.strip())
             i += 1
-        if line_break == 'br' and not (
-                link_preview and len(buf) == 1 and _standalone_link_url(buf[0])):
+        if line_break == 'br':
             # Single newlines stay <br> (Shift+Enter style, no spacing).
             out.append("<p>%s</p>" % "<br>".join(_inline(b) for b in buf))
         else:
             # Default 'paragraph': each line becomes its own <p>, matching
             # the X Articles editor where Enter creates a spaced paragraph.
-            # A line that is only a URL becomes a link-preview block.
             for b in buf:
-                url = _standalone_link_url(b) if link_preview else None
-                if url:
-                    out.append(_link_preview_html(url))
-                else:
-                    out.append("<p>%s</p>" % _inline(b))
+                out.append("<p>%s</p>" % _inline(b))
         seen_content = True
     return title, "\n".join(out)
 
@@ -522,9 +490,6 @@ def main(argv=None):
                     help="print the CF_HTML fragment currently on the "
                          "clipboard (for inspecting what X editor copy "
                          "produces)")
-    ap.add_argument("--no-link-preview", action="store_true",
-                    help="keep standalone URL lines as plain text links "
-                         "instead of X link-preview blocks")
     ap.add_argument("--line-break", choices=["paragraph", "br"],
                     default="paragraph",
                     help="single newline handling: paragraph (default, "
@@ -562,8 +527,7 @@ def main(argv=None):
         except ValueError as e:
             sys.stderr.write("error: %s\n" % e)
             return 3
-    title, body_html = markdown_to_html(md, args.line_break,
-                                        not args.no_link_preview)
+    title, body_html = markdown_to_html(md, args.line_break)
 
     if args.title_out:
         with open(args.title_out, "w", encoding="utf-8") as f:
