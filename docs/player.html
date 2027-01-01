@@ -7,7 +7,8 @@
 <style>
   html,body{margin:0;padding:0;background:#000;height:100%;font-family:sans-serif}
   #wrap{display:flex;flex-direction:column;height:100%}
-  iframe{flex:1;width:100%;border:0}
+  #playerbox{flex:1;position:relative}
+  #playerbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   #bar{background:#111;color:#ddd;padding:4px 8px;font-size:12px;display:flex;gap:12px;align-items:center}
   #bar a{color:#8ab4f8}
   #title{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -15,23 +16,46 @@
 </head>
 <body>
 <div id="wrap">
-  <iframe id="player" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <div id="playerbox"><div id="player"></div></div>
   <div id="bar"><span id="title"></span><a id="watch" target="_blank" rel="noopener">YouTubeで開く</a></div>
 </div>
+<script src="https://www.youtube.com/iframe_api"></script>
 <script>
-function load(){
+var yt = null, apiReady = false, pending = null, unmuted = false;
+
+function params(){
   var q = new URLSearchParams(location.hash.slice(1) || location.search.slice(1));
-  var v = q.get('v') || '';
-  var t = parseInt(q.get('t') || '0', 10) || 0;
-  var title = q.get('title') || '';
-  if(!/^[A-Za-z0-9_-]{6,}$/.test(v)) return;
-  document.getElementById('player').src =
-    'https://www.youtube.com/embed/' + v + '?start=' + t + '&autoplay=1&rel=0&playsinline=1';
-  document.getElementById('watch').href =
-    'https://www.youtube.com/watch?v=' + v + '&t=' + t + 's';
-  document.getElementById('title').textContent = title;
-  document.title = title ? title + ' - Mop player' : 'Mop player';
+  return { v: q.get('v') || '', t: parseInt(q.get('t') || '0', 10) || 0, title: q.get('title') || '' };
 }
+
+function load(){
+  var p = params();
+  if(!/^[A-Za-z0-9_-]{6,}$/.test(p.v)) return;
+  document.getElementById('watch').href = 'https://www.youtube.com/watch?v=' + p.v + '&t=' + p.t + 's';
+  document.getElementById('title').textContent = p.title;
+  document.title = p.title ? p.title + ' - Mop player' : 'Mop player';
+  if(!apiReady){ pending = p; return; }
+  if(yt && yt.loadVideoById){
+    yt.loadVideoById({ videoId: p.v, startSeconds: p.t });
+    yt.playVideo();
+  } else {
+    yt = new YT.Player('player', {
+      videoId: p.v,
+      playerVars: { start: p.t, autoplay: 1, mute: 1, rel: 0, playsinline: 1 },
+      events: {
+        onReady: function(e){ e.target.mute(); e.target.playVideo(); },
+        onStateChange: function(e){
+          if(e.data === YT.PlayerState.PLAYING && !unmuted){
+            unmuted = true;
+            setTimeout(function(){ try{ yt.unMute(); yt.setVolume(100); }catch(err){} }, 300);
+          }
+        }
+      }
+    });
+  }
+}
+
+function onYouTubeIframeAPIReady(){ apiReady = true; load(); }
 window.addEventListener('hashchange', load);
 load();
 </script>
