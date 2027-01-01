@@ -20,32 +20,14 @@
 </div>
 <script>
 var frame = document.getElementById('player');
-var unmuted = false;
-
-function send(func, args){
-  try{ frame.contentWindow.postMessage(JSON.stringify({event:'command', func:func, args:args||[]}), '*'); }catch(e){}
-}
-
-window.addEventListener('message', function(ev){
-  var d = ev.data;
-  if(typeof d === 'string'){ try{ d = JSON.parse(d); }catch(e){ return; } }
-  if(!d) return;
-  if(d.event === 'onReady'){ send('mute'); send('playVideo'); }
-  if(d.event === 'infoDelivery' && d.info && d.info.playerState === 1 && !unmuted){
-    unmuted = true;
-    setTimeout(function(){ send('unMute'); send('setVolume',[100]); }, 300);
-  }
-});
-
 function load(){
   var q = new URLSearchParams(location.hash.slice(1) || location.search.slice(1));
   var v = q.get('v') || '';
   var t = parseInt(q.get('t') || '0', 10) || 0;
   var title = q.get('title') || '';
   if(!/^[A-Za-z0-9_-]{6,}$/.test(v)) return;
-  unmuted = false;
   frame.src = 'https://www.youtube.com/embed/' + v +
-    '?start=' + t + '&autoplay=1&mute=1&rel=0&playsinline=1&enablejsapi=1&origin=' + encodeURIComponent(location.origin);
+    '?start=' + t + '&autoplay=1&rel=0&playsinline=1';
   document.getElementById('watch').href = 'https://www.youtube.com/watch?v=' + v + '&t=' + t + 's';
   document.getElementById('title').textContent = title;
   document.title = title ? title + ' - Mop player' : 'Mop player';
