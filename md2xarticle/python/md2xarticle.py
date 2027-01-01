@@ -97,7 +97,7 @@ def _render_list(items):
     return "".join(out)
 
 
-def markdown_to_html(md):
+def markdown_to_html(md, line_break='paragraph'):
     """Return (title, body_html). Title is always empty: the first '#'
     heading stays at the top of the body as an <h2> (X Articles has
     only two heading levels), so the user can cut/paste it into the
@@ -169,7 +169,7 @@ def markdown_to_html(md):
             while i < n and _QUOTE.match(lines[i]):
                 buf.append(_QUOTE.match(lines[i]).group(1))
                 i += 1
-            inner_title, inner = markdown_to_html("\n".join(buf))
+            inner_title, inner = markdown_to_html("\n".join(buf), line_break)
             out.append("<blockquote>%s</blockquote>" % inner)
             seen_content = True
             continue
@@ -208,8 +208,14 @@ def markdown_to_html(md):
                 break
             buf.append(nxt.strip())
             i += 1
-        para = "<br>".join(_inline(b) for b in buf)
-        out.append("<p>%s</p>" % para)
+        if line_break == 'br':
+            # Single newlines stay <br> (Shift+Enter style, no spacing).
+            out.append("<p>%s</p>" % "<br>".join(_inline(b) for b in buf))
+        else:
+            # Default 'paragraph': each line becomes its own <p>, matching
+            # the X Articles editor where Enter creates a spaced paragraph.
+            for b in buf:
+                out.append("<p>%s</p>" % _inline(b))
         seen_content = True
     return title, "\n".join(out)
 
@@ -416,6 +422,10 @@ def main(argv=None):
                     help="heading level for --section-text (0 = any)")
     ap.add_argument("--section-occurrence", type=int, default=1,
                     help="which match of --section-text (1-based)")
+    ap.add_argument("--line-break", choices=["paragraph", "br"],
+                    default="paragraph",
+                    help="single newline handling: paragraph (default, "
+                         "spaced like X editor Enter) or br (Shift+Enter)")
     ap.add_argument("--section-at-line", type=int, default=0,
                     help="convert the section containing this 1-based line")
     args = ap.parse_args(argv)
@@ -438,7 +448,7 @@ def main(argv=None):
         except ValueError as e:
             sys.stderr.write("error: %s\n" % e)
             return 3
-    title, body_html = markdown_to_html(md)
+    title, body_html = markdown_to_html(md, args.line_break)
 
     if args.title_out:
         with open(args.title_out, "w", encoding="utf-8") as f:
